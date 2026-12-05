@@ -1,6 +1,18 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI()
+from tenants import init_platform_db, router
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_platform_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+app.include_router(router)
 
 
 @app.get("/")
